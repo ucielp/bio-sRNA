@@ -12,15 +12,12 @@ class Bowtie(ABC):
     #Path("./bowtie").mkdir(exist_ok=True)
 
     def index_exists(index, species):
-        print("holaaaaaaa",species, index )
         PATH_INDEX = f"./BOWTIE/BOWTIE_INDEXS/{species}"
         PATH_RESULTS = f"./BOWTIE/BOWTIE_RESULTS/{species}"
         print("in index_exists", len(list(Path(PATH_INDEX).glob(f"{index}*"))) > 1)
         return len(list(Path(PATH_INDEX).glob(f"{index}*"))) > 1
     
     def build_index(reference_fasta, index_name, species):
-
-        print("in build_index")
         currdir = os.getcwd()
 
         #Path(PATH_INDEX).mkdir(parents=True, exist_ok=True)
