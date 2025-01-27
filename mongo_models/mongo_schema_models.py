@@ -280,6 +280,18 @@ class yRNA(Assignment):
 class miRNA(Assignment):
     pass
 
+class Spikein(Assignment):
+    pass
+
+class SusScrofa(Assignment):
+    pass
+
+class Water(Assignment):
+    pass
+
+class Chloroplast(Assignment):
+    pass
+
 class GenomeAssignment(Assignment):
     ''' Assignment from genome alignment and annotation'''
     organism = StringField()    #Genoma de referencia usado

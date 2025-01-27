@@ -56,7 +56,7 @@ class Bowtie(ABC):
 
         references = {}
         for ref_record in SeqIO.parse(reference_path, "fasta"):
-            references[ref_record.id] = str(ref_record.seq)
+            references[ref_record.id] = str(ref_record.seq).upper()
 
         matches = []
         input_records = SeqIO.parse(input_fasta, "fasta")
@@ -65,7 +65,7 @@ class Bowtie(ABC):
             matched_reference = None
             match_start, match_end = None, None
             for ref_name, ref_seq in references.items():
-                pos = ref_seq.find(str(record.seq))
+                pos = ref_seq.find(str(record.seq).upper())
                 if pos != -1:  # Exact match found
                     matched_reference = ref_name
                     match_start = pos + 1  # Start position (1-indexed)
@@ -86,3 +86,42 @@ class Bowtie(ABC):
         print(f"Exact alignment results saved in {output_fasta}")
         return output_fasta
 
+
+    def align_local_one_mis(index, input_fasta, SPECIE_TO_ALIGN):
+
+        if Bowtie.index_exists(index, SPECIE_TO_ALIGN):
+
+            if Path(input_fasta).exists():
+
+                curr_path = os.getcwd()
+                output_fasta = curr_path + f"/{Path(input_fasta).stem}_aligned_miss.bam"
+
+                # Alignment
+                print("almacenado en:")
+                print(output_fasta)
+
+                BOWTIE_INDEX_FOLDERS = curr_path + f"/BOWTIE/BOWTIE_INDEXS/{SPECIE_TO_ALIGN}"
+
+                os.chdir(BOWTIE_INDEX_FOLDERS)
+                subprocess.run(
+                    [
+                        "bowtie2",
+                        "--local",
+                        "-p",
+                        "10",
+                        "--very-sensitive-local",
+                        "--score-min L,0,1", #"--score-min L,0,0.99",
+                        "-x",
+                        index,
+                        "-f",
+                        input_fasta,
+                        "-S",
+                        output_fasta,
+                    ]
+                )
+                os.chdir(curr_path)
+                return output_fasta
+            else:
+                print(f"input file {input_fasta} could not be located")
+        else:
+            print(f"Index {index} was not found")

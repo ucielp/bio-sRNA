@@ -8,7 +8,7 @@ import subprocess
 from pathos.multiprocessing import ProcessingPool
 from itertools import repeat
 from mongo_models.mongo_schema_models import Abundance, Assignment, Sample, Sequence, Query_obj
-from mongo_models.mongo_reference_assigners_models import Assigner_miRNA, Assigner_rRNA, Assigner_tRNA, Assigner_yRNA
+from mongo_models.mongo_reference_assigners_models import Assigner_Chloroplast, Assigner_Water, Assigner_miRNA, Assigner_SusScrofa, Assigner_Spikein, Assigner_rRNA, Assigner_tRNA, Assigner_yRNA
 import tempfile
 from Bio import SeqIO
 import os
@@ -96,14 +96,7 @@ def find_references_by_species(species):
     reference_files_dict = (reference_dict)
     return reference_files_dict
 
-def build_assigners_by_specie(reference_files_dict):
-    POSSIBLE_ASSIGNERS = {
-        'miRNA': Assigner_miRNA,
-        'rRNA': Assigner_rRNA,
-        'tRNA': Assigner_tRNA,
-        'yRNA': Assigner_yRNA
-    }
-
+def build_assigners_by_specie(reference_files_dict, POSSIBLE_ASSIGNERS):
     assigners = {}
     for species, species_dicts in reference_files_dict.items():
         tmp_assigner_list = []
@@ -128,7 +121,7 @@ def build_assigners_by_specie(reference_files_dict):
     print("assigners are: ", assigners)
     return assigners
 
-def assign_all_unknown(DB, STRICT_MODE):
+def assign_all_unknown(DB, STRICT_MODE, aligners):
     
     unique_species = set()
 
@@ -137,33 +130,38 @@ def assign_all_unknown(DB, STRICT_MODE):
     for chunk in sequences_to_asign.partition(100000):
         df_data_sequences = build_wide_table(chunk)
         species = list(df_data_sequences.organism.unique())
+        print("Especies...", species)
 
         unique_species.update(df_data_sequences.organism.unique())
 
         reference_files_dict = find_references_by_species(species)
 
         print(reference_files_dict)
-        assigners = build_assigners_by_specie(reference_files_dict)
+        assigners = build_assigners_by_specie(reference_files_dict, aligners)
 
         tmp_folder = tempfile.TemporaryDirectory().name
         Path(tmp_folder).mkdir(exist_ok=True)
         tmp_fasta_file = F'{tmp_folder}/query_fasta.fa'
         
-        for specie in species:        
-            tmp_df = df_data_sequences[df_data_sequences['organism'] == specie]
-            
-            unique_pairs = tmp_df[['sequence_id','seq']].drop_duplicates()
-            unique_pairs_list = unique_pairs.values.tolist()
+        for specie in species:  
+            if specie in assigners.keys():
+                tmp_df = df_data_sequences[df_data_sequences['organism'] == specie]
+                
+                unique_pairs = tmp_df[['sequence_id','seq']].drop_duplicates()
+                unique_pairs_list = unique_pairs.values.tolist()
 
-            with open(tmp_fasta_file, 'w') as fasta_file:
-                for idx, seq in unique_pairs_list:
-                    fasta_file.write(f'>{idx}\n{seq}\n')
-                    
-            print(assigners)
-            print(specie)
-            for assigner in assigners[specie]:
-                print(f'Assigning  species {specie} with {assigner}')
-                assigner.run(tmp_fasta_file, STRICT_MODE)
+                with open(tmp_fasta_file, 'w') as fasta_file:
+                    for idx, seq in unique_pairs_list:
+                        fasta_file.write(f'>{idx}\n{seq}\n')
+
+                print(assigners)
+                print(specie)
+                for assigner in assigners[specie]:
+                    print(f'Assigning  species {specie} with {assigner}')
+                    assigner.run(tmp_fasta_file, STRICT_MODE)
+
+            else:
+                print(f'No assigner identified for {specie}')
 
     unique_species_list = list(unique_species)
     print('Done')
@@ -176,7 +174,8 @@ def generate_len_table(file):
     return sequences
 
 def identify_ends_aux(obj):
-    type_table = {'tRNA' : 80, 'miRNA': 25, 'yRNA' : 96}
+    type_table = {'tRNA' : 80, 'miRNA': 25, 'yRNA' : 96, 
+                  'tRNALike' : 80, 'miRNALike': 25, 'yRNALike' : 96}
     # Intento extraer posicion
     position = obj.reference_beg
     if position == 0:
@@ -192,7 +191,7 @@ def identify_ends_aux(obj):
             max = type_table[type]
 
         # El resto es mas complejo
-        elif type == 'rRNA':
+        elif type == 'rRNA' or type == 'rRNALike' :
             try :
                 dict = generate_len_table(obj.reference)
                 max = dict[obj.name]

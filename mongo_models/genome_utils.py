@@ -14,7 +14,7 @@ def filter_cigar_dict(cigar_list, filter_dict = {}) :
         if (type == 4): # Do you allow soft clipping in either end?
             if idx == 0 and filter_dict['soft_beg']:
                 continue
-            elif idx == length and filter_dict['soft_end']:
+            elif idx == length - 1 and filter_dict['soft_end']:
                 continue
             else:
                 return False
@@ -113,6 +113,50 @@ def get_subnames_references():
         'U' : 'Sec',
         'J' : 'Xle'
     }
+
+
+def extract_attributes_from_intersection_result_new(intersection_result: str):
+
+    # 1ra columna de GFF3 contiene el ID de la secuencia (no la cuarta)
+    sequence_id = intersection_result[0]
+
+    # Parto la ultima columna (que contiene los atributos) en componentes
+    attributes = intersection_result[-1].split(';')
+
+    # Construyo un diccionario usando 'key=value'
+    attrs = {}
+    for attribute in attributes:
+        if '=' in attribute:  # Asegúrate de que el atributo tenga una clave y un valor
+            key, value = attribute.split('=', 1)
+            attrs[key.strip()] = value.strip('"').strip()  # Eliminar comillas y espacios
+            #print(attribute)
+
+    """
+    # Manejar casos especiales como tRNA, rRNA, etc.
+    if 'gene_biotype' in attrs:
+        if attrs['gene_biotype'] == 'rRNA':
+            attrs['type'] = 'rRNA'
+            # Puedes hacer algún ajuste específico si lo necesitas, como cambiar el nombre
+            if 'product' in attrs:
+                attrs['name'] = f"rRNA_{attrs['product'].split('_')[0]}"
+        elif attrs['gene_biotype'] == 'tRNA':
+            attrs['type'] = 'tRNA'
+            # Cambiar nombre si lo deseas
+            if 'product' in attrs:
+                attrs['name'] = f"tRNA_{attrs['product'].split('-')[-1]}"
+    
+    # También puedes manejar otros tipos de ARN según sea necesario
+    elif 'transcript_biotype' in attrs:
+        if attrs['transcript_biotype'] == 'rRNA':
+            attrs['type'] = 'rRNA'
+        elif attrs['transcript_biotype'] == 'tRNA':
+            attrs['type'] = 'tRNA'
+    """
+    # Eliminamos elementos vacíos de los atributos
+    attrs_clean = {k: str(v).strip('"') for k, v in attrs.items()}
+
+    # secuencia, atributos
+    return sequence_id, attrs_clean
 
 def clean_dict(dictionary: dict, keys_to_keep: list):
     """removes unwanted entries from a dictionary
