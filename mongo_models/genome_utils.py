@@ -2,8 +2,8 @@ def filter_cigar_dict(cigar_list, filter_dict = {}) :
     
     ## If read only has matches just return trues
     #print(cigar_list, "len: ", len(cigar_list))
-    
-
+    import copy
+    filter_copy = copy.deepcopy(filter_dict)
     length = len(cigar_list)
     if length == 1:
         return True
@@ -11,26 +11,26 @@ def filter_cigar_dict(cigar_list, filter_dict = {}) :
     #Otherwise, check all elements except matches
     for idx, pair in enumerate(cigar_list):
         type, amount = pair
-        if (type == 4): # Do you allow soft clipping in either end?
-            if idx == 0 and filter_dict['soft_beg']:
+        if type == 4: # Do you allow soft clipping in either end?
+            if idx == 0 and filter_copy['soft_beg']:
                 continue
-            elif idx == length - 1 and filter_dict['soft_end']:
+            elif idx == length - 1 and filter_copy['soft_end']:
                 continue
             else:
                 return False
-        elif(type == 1): # How many of these do you want to allow?
-            filter_dict['insertion'] -= amount
-            if filter_dict['insertion'] < 0:
+        elif type == 1: # How many of these do you want to allow?
+            filter_copy['insertion'] -= amount
+            if filter_copy['insertion'] < 0:
                 return False
 
-        elif(type == 2):
-            filter_dict['deletion'] -= amount
-            if filter_dict['deletion'] < 0:
+        elif type == 2:
+            filter_copy['deletion'] -= amount
+            if filter_copy['deletion'] < 0:
                 return False
 
         elif(type == 3):
-            filter_dict['skip'] -= amount
-            if filter_dict['skip'] < 0:
+            filter_copy['skip'] -= amount
+            if filter_copy['skip'] < 0:
                 return False
             
     return True

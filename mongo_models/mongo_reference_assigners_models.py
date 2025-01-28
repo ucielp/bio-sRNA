@@ -101,6 +101,7 @@ class Assigner(ABC):
                             'mutations' : mutations
                         }
                         assignment = self.create_specific_assignment(info_dict)
+                        assignment['name'] = assignment['name'] + "_Like"
                         assignment.save()
             
             t2 = perf_counter()
@@ -118,7 +119,6 @@ class Assigner_circRNA(Assigner):
         assignment = vaultRNA(**(info_dict))
         return assignment
 
-""" # PLANTAS ESPECIES
 class Assigner_tRNA(Assigner):
 
     def create_specific_assignment(self, info_dict):
@@ -141,21 +141,10 @@ class Assigner_tRNA(Assigner):
             info_dict['loci'] = "-" #"-".join(name_parts[-2:])
         else:
             name_parts = info_dict['name'].split("-")
-            info_dict['name'] = name_parts[-4] + "_Like"
+            info_dict['name'] = name_parts[-4]
             info_dict['anticodon']= name_parts[-3]
             info_dict['loci'] = "-".join(name_parts[-2:])
-        assignment = tRNA(**(info_dict))
-        return assignment
-"""
-
-class Assigner_tRNA(Assigner):
-
-    def create_specific_assignment(self, info_dict):
-        name_parts = info_dict['name'].split("-")
-
-        info_dict['name'] = name_parts[-4]
-        info_dict['anticodon']= name_parts[-3]
-        info_dict['loci'] = "-".join(name_parts[-2:])
+            info_dict['type'] = 'tRNA'
         assignment = tRNA(**(info_dict))
         return assignment
 
@@ -179,6 +168,8 @@ class Assigner_SusScrofa(Assigner):
 class Assigner_Water(Assigner):
 
     def create_specific_assignment(self, info_dict):
+        info_dict['type'] = 'water'
+        info_dict['name'] = 'water'
         assignment = Water(**(info_dict))
         return assignment
 
@@ -195,23 +186,10 @@ class Assigner_rRNA(Assigner):
 
         info_dict['subunit'] = name_parts[1]
         if len(name_parts) > 2: 
-            info_dict['fragment'] = "_".join(name_parts[2:])
-        else :
-            info_dict['fragment'] = 'Indetermined'
-        assignment = rRNA(**(info_dict))
-        return assignment
-""" # PLANTAS ESPECIES
-class Assigner_rRNA(Assigner):
-
-    def create_specific_assignment(self, info_dict):
-        name_parts = info_dict['name'].split("_")
-
-        info_dict['subunit'] = name_parts[1]
-        if len(name_parts) > 2: 
             info_dict['species'] = name_parts[2]
 
         info_dict['fragment'] = 'Indetermined'
+        info_dict['type'] = 'rRNA'
 
         assignment = rRNA(**(info_dict))
         return assignment
-"""

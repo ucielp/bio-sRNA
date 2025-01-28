@@ -121,12 +121,16 @@ def build_assigners_by_specie(reference_files_dict, POSSIBLE_ASSIGNERS):
     print("assigners are: ", assigners)
     return assigners
 
-def assign_all_unknown(DB, STRICT_MODE, aligners):
-    
+def assign_all_unknown(filtered_samples, STRICT_MODE, aligners):
     unique_species = set()
 
-    sequences_to_asign = Query_obj(Sequence.objects(primary_assignment = 'None'))
-    
+    sample_ids = [sample.id for sample in filtered_samples]
+    abundance_ids = Abundance.objects(sample__in=sample_ids).scalar('sequence')
+    sequence_names = [seq.seq for seq in abundance_ids]
+    sequences_to_asign = Query_obj(Sequence.objects(seq__in=sequence_names, primary_assignment='None'))
+
+    print(sequences_to_asign)
+
     for chunk in sequences_to_asign.partition(100000):
         df_data_sequences = build_wide_table(chunk)
         species = list(df_data_sequences.organism.unique())
@@ -196,14 +200,14 @@ def identify_ends_aux(obj):
                 dict = generate_len_table(obj.reference)
                 max = dict[obj.name]
             except FileNotFoundError:
-                return "Unknown"
+                return "Intern"
         try :
             if position > max-50:
                 return "3_end"
         except UnboundLocalError:
             print(f'Missing max variable for {obj.name}')
-            return 'Unknown'
-    return 'Unknown'
+            return 'Intern'
+    return 'Intern'
 
 def build_wide_table(query_result):
     dict_list = []
@@ -269,6 +273,11 @@ def query_assigned():
             "foreignField" : "_id",
             "as": "join"},
         },
+        {
+            "$match": {
+                "join.type": "Unknown"  # Filtrar para que solo incluya sequences con type="unknown"
+            }
+        },
         {"$set" :
             {"seq": "$join.seq",
             "_id" : {"$first": "$join._id"}}
@@ -286,7 +295,7 @@ def update_sequences_aux(sequence):
         try:
             sequence.fragment = assns[0].fragment
         except AttributeError:
-            sequence.fragment = 'Unknown'
+            sequence.fragment = 'Intern'
         try:
             sequence.reference_position = assns[0].reference_beg
         except AttributeError:
