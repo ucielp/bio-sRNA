@@ -26,7 +26,7 @@ class Bowtie(ABC):
 
         try:
             subprocess.run(
-                ["bowtie2-build", reference_fasta, index_name, "--quiet"],
+                ["bowtie2-build", "--quiet", reference_fasta, index_name],
                 check=True
             )
             print("PATH_INDEX", PATH_INDEX)
