@@ -1,37 +1,37 @@
 import streamlit as st
 
-# Configuración inicial
+# Initial Configuration
 st.set_page_config(
-    page_title="Inicio - Procesamiento de Secuencias",
+    page_title="Home - Sequence Processing",
     page_icon="🧬",
     layout="wide"
 )
 
-# Título principal
-st.title("🧬 Aplicación para procesamiento de secuencias")
+# Main Title
+st.title("🧬 Sequence Processing Application")
 
-# Descripción
+# Description
 st.markdown("""
-Bienvenido a la **Aplicación para Procesamiento de Secuencias**. 
-Con esta aplicación vas a poder procesar muestras desde archivos RAW o asignar secuencias genómicas.
-Elige una de las siguientes páginas para comenzar:
+Welcome to the **Sequence Processing Application**.
+Use this application to process samples from RAW files or perform genomic sequence assignments.
+Choose one of the following pages to start:
 """)
 
-# División en columnas para organizar la navegación
+# Column division for navigation organization
 col1, col2 = st.columns(2)
 
 with col1:
-    st.subheader("📈 Procesar muestras RAW")
+    st.subheader("📈 Process RAW Samples")
     st.markdown("""
-    Sube tus archivos RAW, procesa las muestras y visualiza los datos generados.
-    Esta sección te permite preparar los datos para las asignaciones.
+    Upload your RAW files, process the samples, and visualize the generated data.
+    This section allows you to prepare data for the assignment steps.
     """)
 
 with col2:
-    st.subheader("📊 Asignaciones genómicas")
+    st.subheader("📊 Genomic Assignments")
     st.markdown("""
-    Realiza asignaciones genómicas y analiza la distribución de tipos de RNA y genomas.
-    Visualiza gráficos para exportar los resultados fácilmente.
+    Perform genomic assignments and analyze the distribution of RNA types and genomes.
+    Visualize charts for easy result export.
     """)
 
 col3, col4 = st.columns(2)
@@ -39,12 +39,11 @@ col3, col4 = st.columns(2)
 with col3:
     st.subheader("📁 Samples")
     st.markdown("""
-    Visualiza todas las muestras procesadas disponibles para crear nuevas bases de datos.
+    Visualize all available processed samples to create new databases.
     """)
 
-# Footer atractivo
+# Attractive Footer
 st.markdown("---")
 st.markdown("""
-🌐 **KreskoRNATech Team** | 🧬 **Bioinformática**  
-💡 Si necesitas ayuda, contactanos.
+🌐 **KreskoRNATech Team** | 🧬 **Bioinformatics** 💡 Contact us if you need help.
 """)
