@@ -17,7 +17,7 @@ class Sample(Document):
     fastq_name = StringField()
     doi = StringField()
     meta = {
-        'db_alias': 'minerva',
+        'db_alias': 'default',
         'collection': 'samples',
         'strict': False
     }
@@ -36,7 +36,7 @@ class Sequence(Document):
     fragment = StringField(default = 'Unknown')
     reference_position = IntField(default = None)
     meta = {
-        'db_alias': 'minerva',
+        'db_alias': 'default',
         'collection': 'sequences',
         'strict': False
     }
@@ -50,7 +50,7 @@ class BowtieIndex(Document):
     index_name = StringField(required=True, unique = True)
     sequence = StringField(required=True, unique = False)
     meta = {
-        'db_alias': 'minerva',
+        'db_alias': 'default',
         'collection': 'bowtie_indexes',
         'strict': False
     }
@@ -101,7 +101,7 @@ class Abundance(Document):
         return [field for field in self._fields]
     
     meta = {
-        'db_alias': 'minerva',
+        'db_alias': 'default',
         'collection': 'abundances'
     }
 
@@ -250,7 +250,7 @@ class Assignment(Document):
     mutations = ListField()
     fragment = StringField(default = 'Unknown')
     meta = {'allow_inheritance': True,
-            'db_alias': 'minerva',
+            'db_alias': 'default',
             'collection': 'assignments',
             'indexes' : [
                 'sequence',
@@ -331,7 +331,7 @@ class GenomeAlignment(Document):
         return f'{self.reference_name}\t{self.reference_start}\t{self.reference_start + self.query_alignment_length}\t{self.sequence.id}'
 
     meta = {
-        'db_alias': 'minerva',
+        'db_alias': 'default',
         'collection': 'genome_alignments',
         'strict': False
     }

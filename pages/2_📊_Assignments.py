@@ -500,9 +500,9 @@ with tabs[0]:
     **NOTE**: If the database does not exist, **it will be created.**
     """)
     if st.button("Connect to Database", use_container_width=True):
-        disconnect(alias='minerva')
+        disconnect(alias='default')
         # IMPORTANT: Connection must handle authentication if required (username/password)
-        st.session_state['client'] = connect(alias='minerva', db=DATABASE_NAME, port=PORT)
+        st.session_state['client'] = connect(alias='default', db=DATABASE_NAME, port=PORT)
         st.success("Connection established with the database.")
 
 
