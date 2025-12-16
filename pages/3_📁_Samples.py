@@ -1,34 +1,59 @@
 import streamlit as st
 import pandas as pd
+import os # Importamos os para verificar la existencia del archivo
 
-st.set_page_config(page_title="Procesamiento de Secuencias", layout="wide")
-st.title("Visualización de muestras procesadas")
+# Configuración inicial
+st.set_page_config(page_title="Processed Samples Visualization", layout="wide")
+st.title("Visualization of Processed Samples")
 
 path = "samples_to_upload.tsv"
-df = pd.read_csv(path, sep='\t')
-st.session_state.df = df
 
-st.dataframe(st.session_state.df[["fastq_name", "name", "sample_type", "raw_reads", "organism"]], use_container_width=True)
+if not os.path.exists(path):
+    st.error(f"File not found: {path}. Please run the RAW Samples Processing step first.")
+else:
+    # Cargar y guardar el DataFrame en session_state para mantener los cambios al eliminar filas
+    df = pd.read_csv(path, sep='\t')
+    st.session_state['df'] = df
 
-fila_a_eliminar = st.selectbox(
-    "Seleccione el número de fila que desea eliminar:",
-    st.session_state.df.index
-)
+    st.subheader("Current Processed Samples")
+    # Mostrar solo las columnas relevantes
+    st.dataframe(st.session_state.df[["fastq_name", "name", "sample_type", "raw_reads", "organism"]], use_container_width=True)
 
-col1, col2 = st.columns(2)
+    st.markdown("---")
+    st.subheader("Delete Sample")
+    
+    # El SelectBox debe usar el nombre de la muestra o una combinación identificativa
+    # Usaremos el índice, ya que el código original lo usaba, pero mostrar el nombre es mejor UX.
+    
+    # Crear una lista de opciones con el índice y el nombre para mejor claridad
+    df_display = st.session_state.df.copy()
+    df_display['Display_Name'] = df_display.index.astype(str) + " - " + df_display['name']
+    
+    fila_a_eliminar_option = st.selectbox(
+        "Select the sample (row index) you wish to delete:",
+        df_display['Display_Name']
+    )
+    
+    # Extraer el índice original del string seleccionado
+    fila_a_eliminar_index = int(fila_a_eliminar_option.split(" - ")[0])
 
-with col1:
-    if st.button("Eliminar fila", use_container_width=True, type="primary"):
-        st.session_state.df = st.session_state.df.drop(fila_a_eliminar).reset_index(drop=True)
-        st.success(f"Fila {fila_a_eliminar} eliminada.")
-        st.session_state.df.to_csv(path, sep = '\t', index = False)
-with col2:
-    if st.button("Actualizar tabla", use_container_width=True):
-        st.session_state.df = st.session_state.df
+    col1, col2 = st.columns(2)
 
-
-# Mostrar el DataFrame actualizado
-#st.write("### DataFrame actualizado")
-#st.dataframe(st.session_state.df[["fastq_name", "name", "sample_type", "raw_reads", "organism"]], use_container_width=True)
-
-        
+    with col1:
+        if st.button("Delete Selected Sample", use_container_width=True, type="primary"):
+            # Eliminar la fila por su índice
+            st.session_state['df'] = st.session_state.df.drop(fila_a_eliminar_index).reset_index(drop=True)
+            
+            # Sobreescribir el archivo TSV con el DataFrame actualizado
+            st.session_state['df'].to_csv(path, sep='\t', index=False)
+            
+            st.success(f"Row {fila_a_eliminar_index} ({df_display.loc[fila_a_eliminar_index, 'name']}) successfully deleted.")
+            # La actualización se verá al recargar la página
+            st.rerun() 
+            
+    with col2:
+        if st.button("Reload Table", use_container_width=True):
+            # Forzar la recarga del DataFrame desde el archivo TSV (aunque no es estrictamente necesario aquí)
+            st.session_state['df'] = pd.read_csv(path, sep='\t')
+            st.success("Table reloaded.")
+            st.rerun()
